@@ -1,0 +1,33 @@
+name: Build Windows app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Build executable
+        run: python -m PyInstaller --noconfirm --clean --onedir --windowed --name mr-moo-overlay core.py
+
+      - name: Save unsigned build
+        uses: actions/upload-artifact@v4
+        with:
+          name: mr-moo-overlay-windows-unsigned
+          path: dist/mr-moo-overlay/
